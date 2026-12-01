@@ -1,4 +1,4 @@
-use std::time::SystemTime;
+use std::time::{Duration, SystemTime};
 use chrono::{DateTime, Local};
 use crate::v1::{DailyV1, TasksV1, TimeSinceV1};
 
@@ -12,6 +12,14 @@ pub struct TasksUniversal {
     category: bool,
 }
 impl TasksUniversal {
+    pub fn new(title: String, description: String, category : bool) -> Self {
+        Self{
+            title, description,category,
+            identifier : String::new(),
+            children : Vec::new(),
+            completed: false,
+        }
+    }
     pub fn get_title(&self) -> String {
         self.title.clone()
     }
@@ -35,6 +43,9 @@ impl TasksUniversal {
     pub fn is_category(&self) -> bool {
         self.category
     }
+    pub(crate) fn set_id(&mut self, id: String) {
+        self.identifier = id;
+    }
 }
 pub struct DailyUniversal {
     title: String,
@@ -43,6 +54,13 @@ pub struct DailyUniversal {
     last_completed: SystemTime,
 }
 impl DailyUniversal {
+    pub fn new(title: String, description: String) -> Self {
+        Self {
+            title, description,
+            identifier : String::new(),
+            last_completed: SystemTime::now().checked_sub(Duration::from_hours(48.0 as u64)).unwrap(),
+        }
+    }
     pub fn get_title(&self) -> String {
         self.title.clone()
     }
@@ -57,6 +75,9 @@ impl DailyUniversal {
 
     pub fn last_completed(&self) -> SystemTime {
         self.last_completed.clone()
+    }
+    pub(crate) fn set_id(&mut self, id: String) {
+        self.identifier = id;
     }
 }
 #[derive(Clone)]
@@ -67,6 +88,12 @@ pub struct TimeSinceUniversal {
     last_completed: SystemTime,
 }
 impl TimeSinceUniversal {
+    pub fn new(title: String, description: String, last_completed : SystemTime) -> Self {
+        Self {
+            title, description, last_completed,
+            identifier : String::new(),
+        }
+    }
     pub fn get_title(&self) -> String {
         self.title.clone()
     }
@@ -81,6 +108,9 @@ impl TimeSinceUniversal {
 
     pub fn last_completed(&self) -> SystemTime {
         self.last_completed.clone()
+    }
+    pub(crate) fn set_id(&mut self, id: String) {
+        self.identifier = id;
     }
 }
 
