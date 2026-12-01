@@ -128,32 +128,33 @@ impl DataHandler {
             }
         }
     }
-    pub fn add_task(&mut self, task: TasksUniversal) -> String {
+    pub fn add_task(&mut self, mut task: TasksUniversal) -> String {
         match &mut self.app_data {
             HomeData::V1(data) => {
                 let id = gen_id_v1(&data);
+                task.set_id(id.clone());
                 data.tasks.push(task.clone().into());
                 id
             }
         }
     }
 
-    pub fn add_to_not(&mut self, task: TimeSinceUniversal) -> String {
+    pub fn add_to_not(&mut self, mut task: TimeSinceUniversal) -> String {
         match &mut self.app_data {
             HomeData::V1(data) => {
                 let id = gen_id_v1(&data);
-
+                task.set_id(id.clone());
                 data.to_not.push(task.clone().into());
                 id
             }
         }
     }
 
-    pub fn  add_daily(&mut self, task: DailyUniversal) -> String {
+    pub fn add_daily(&mut self, mut task: DailyUniversal) -> String {
         match &mut self.app_data {
             HomeData::V1(data) => {
                 let id = gen_id_v1(&data);
-
+                task.set_id(id.clone());
                 data.daily_tasks.push(task.into());
                 id
             }
