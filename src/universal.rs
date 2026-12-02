@@ -1,7 +1,7 @@
 use std::time::{Duration, SystemTime};
 use crate::v1::gen_id_v1;
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct TasksUniversal {
     pub(crate) title: String,
     pub(crate) description: String,
@@ -46,6 +46,7 @@ impl TasksUniversal {
         self.identifier = id;
     }
 }
+#[derive(Clone, Debug)]
 pub struct DailyUniversal {
     pub(crate) title: String,
     pub(crate) description: String,
@@ -79,7 +80,7 @@ impl DailyUniversal {
         self.identifier = id;
     }
 }
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct TimeSinceUniversal {
     pub(crate) title: String,
     pub(crate) description: String,
