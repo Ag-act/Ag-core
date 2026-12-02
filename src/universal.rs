@@ -7,7 +7,7 @@ pub struct TasksUniversal {
     pub(crate) description: String,
     pub(crate) identifier: String,
     pub completed: bool,
-    pub(crate) children: Vec<TasksUniversal>,
+    pub children: Vec<TasksUniversal>,
     pub(crate) category: bool,
 }
 impl TasksUniversal {
