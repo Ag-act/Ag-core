@@ -11,7 +11,7 @@ use universal::{DailyUniversal,TasksUniversal,TimeSinceUniversal};
 use confy::ConfyError;
 use serde::{Deserialize, Serialize};
 use crate::errors::AgError;
-use crate::v1::{gen_id_v1};
+use crate::v1::{gen_id_v1, TasksV1, DailyV1, TimeSinceV1};
 
 #[derive(Serialize, Deserialize)]
 #[serde(default)]
@@ -66,7 +66,7 @@ impl Config {
     }
 }
 
-#[derive(PartialEq, Debug, Serialize, Deserialize, Default,uniffi::Enum)]
+#[derive(PartialEq, Debug, Serialize, Deserialize, Default,uniffi::Enum, Clone)]
 pub enum AgactVersions {
     #[default]
     V1
@@ -81,88 +81,71 @@ pub(crate) enum HomeData {
 }
 
 pub struct DataHandler {
-    app_data: HomeData,
+    tasks: Vec<TasksUniversal>,
+    timed : Vec<TimeSinceUniversal>,
+    daily : Vec<DailyUniversal>,
+    version: AgactVersions
 }
 
 impl DataHandler {
     pub fn new(data : &String) -> Result<DataHandler, AgError> {
-        let data = DataHandler {
-            app_data: {
-                toml::from_str(&data).map_err(|e| AgError::HomeWriteError(e.to_string()))?
-            },
-        };
+        let app_data =
+            toml::from_str(&data).map_err(|e| AgError::HomeWriteError(e.to_string()))?;
+        let mut tasks = Vec::<TasksUniversal>::new();
+        let mut timed  = Vec::<TimeSinceUniversal>::new();
+        let mut daily = Vec::<DailyUniversal>::new();
+        let mut version = AgactVersions::V1;
+        match app_data {
+            HomeData::V1(data) => {
+                tasks = data.tasks.iter().map(TasksUniversal::from).collect();
+                timed = data.to_not.iter().map(TimeSinceUniversal::from).collect();
+                daily = data.daily_tasks.iter().map(DailyUniversal::from).collect();
+                version = AgactVersions::V1;
+            }
+        }
+        let data = DataHandler { tasks,timed,daily,version };
         Ok(data)
     }
     pub fn default(config: &Config) -> DataHandler {
-        match config.version {
-            AgactVersions::V1 => {
-                Self::v1()
-            }
-        }
-    }
-    pub fn v1() -> DataHandler {
-        DataHandler {
-            app_data: HomeData::V1(HomeDataV1::default()),
+        Self {
+            tasks: Vec::new(),
+            timed: Vec::new(),
+            daily: Vec::new(),
+            version: config.version.clone()
         }
     }
 
-    pub fn get_daily_tasks(&self) -> Vec<DailyUniversal> {
-        match &self.app_data {
-            HomeData::V1(data) => {
-                data.daily_tasks.iter().map(DailyUniversal::from).collect()
-            }
-        }
+    pub fn get_daily_tasks(&self) -> &Vec<DailyUniversal> {
+        &self.daily
     }
-
-    pub fn get_to_nots(&self) -> Vec<TimeSinceUniversal> {
-        match &self.app_data {
-            HomeData::V1(data) => {
-                data.to_not.iter().map(TimeSinceUniversal::from).collect()
-            }
-        }
+    pub fn get_timed_tasks(&self) -> &Vec<TimeSinceUniversal> {
+        &self.timed
     }
-    pub fn get_tasks(&self) -> Vec<TasksUniversal> {
-        match &self.app_data {
-            HomeData::V1(data) => {
-                data.tasks.iter().map(TasksUniversal::from).collect()
-            }
-        }
+    pub fn get_tasks(&self) -> &Vec<TasksUniversal> {
+        &self.tasks
     }
-    pub fn add_task(&mut self, mut task: TasksUniversal) -> String {
-        match &mut self.app_data {
-            HomeData::V1(data) => {
-                let id = gen_id_v1(&data);
-                task.set_id(id.clone());
-                data.tasks.push(task.clone().into());
-                id
-            }
-        }
+    pub fn get_daily_tasks_mut(&mut self) -> &mut Vec<DailyUniversal> {
+        &mut self.daily
     }
-
-    pub fn add_to_not(&mut self, mut task: TimeSinceUniversal) -> String {
-        match &mut self.app_data {
-            HomeData::V1(data) => {
-                let id = gen_id_v1(&data);
-                task.set_id(id.clone());
-                data.to_not.push(task.clone().into());
-                id
-            }
-        }
+    pub fn get_timed_tasks_mut(&mut self) -> &mut Vec<TimeSinceUniversal> {
+        &mut self.timed
     }
-
-    pub fn add_daily(&mut self, mut task: DailyUniversal) -> String {
-        match &mut self.app_data {
-            HomeData::V1(data) => {
-                let id = gen_id_v1(&data);
-                task.set_id(id.clone());
-                data.daily_tasks.push(task.into());
-                id
-            }
-        }
+    pub fn get_tasks_mut(&mut self) -> &mut Vec<TasksUniversal> {
+        &mut self.tasks
     }
 
     pub fn write(&self, string: String) -> Result<(), toml::ser::Error>{
-        fs::write(string, toml::to_string(&self.app_data)?).expect("ERROR: Write Failed");
+        let app_data = match self.version {
+            AgactVersions::V1 => {
+                HomeData::V1(HomeDataV1 {
+                    daily_tasks : self.daily.iter().map(DailyV1::from).collect(),
+                    tasks : self.tasks.iter().map(TasksV1::from).collect(),
+                    to_not: self.timed.iter().map(TimeSinceV1::from).collect(),
+                })
+            }
+        };
+
+        fs::write(string, toml::to_string(&app_data)?).expect("ERROR: Write Failed");
         Ok(())
     }
 }
