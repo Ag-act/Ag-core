@@ -77,9 +77,9 @@ pub(crate) enum HomeData {
 }
 
 pub struct DataHandler {
-    tasks: Vec<TasksUniversal>,
-    timed : Vec<TimeSinceUniversal>,
-    daily : Vec<DailyUniversal>,
+    pub tasks: Vec<TasksUniversal>,
+    pub timed : Vec<TimeSinceUniversal>,
+    pub daily : Vec<DailyUniversal>,
     version: AgactVersions
 }
 
@@ -111,24 +111,6 @@ impl DataHandler {
         }
     }
 
-    pub fn get_daily_tasks(&self) -> &Vec<DailyUniversal> {
-        &self.daily
-    }
-    pub fn get_timed_tasks(&self) -> &Vec<TimeSinceUniversal> {
-        &self.timed
-    }
-    pub fn get_tasks(&self) -> &Vec<TasksUniversal> {
-        &self.tasks
-    }
-    pub fn get_daily_tasks_mut(&mut self) -> &mut Vec<DailyUniversal> {
-        &mut self.daily
-    }
-    pub fn get_timed_tasks_mut(&mut self) -> &mut Vec<TimeSinceUniversal> {
-        &mut self.timed
-    }
-    pub fn get_tasks_mut(&mut self) -> &mut Vec<TasksUniversal> {
-        &mut self.tasks
-    }
 
     pub fn write(&self, string: String) -> Result<(), toml::ser::Error>{
         let app_data = match self.version {
