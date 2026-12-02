@@ -1,4 +1,4 @@
-#[derive(thiserror::Error, uniffi::Error, Debug)]
+#[derive(thiserror::Error, Debug)]
 pub enum AgError {
     #[error("Failed to write config: {0}")]
     ConfigReadError(String),

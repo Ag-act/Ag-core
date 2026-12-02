@@ -1,8 +1,6 @@
-uniffi::setup_scaffolding!();
 pub mod v1;
 pub mod universal;
 pub mod errors;
-pub mod ffi;
 
 use std::fs;
 use v1::{HomeDataV1};
@@ -66,7 +64,7 @@ impl Config {
     }
 }
 
-#[derive(PartialEq, Debug, Serialize, Deserialize, Default,uniffi::Enum, Clone)]
+#[derive(PartialEq, Debug, Serialize, Deserialize, Default, Clone)]
 pub enum AgactVersions {
     #[default]
     V1
