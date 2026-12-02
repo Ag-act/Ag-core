@@ -35,17 +35,8 @@ pub(crate) struct TasksV1 {
     pub identifier: String,
 }
 
-pub(crate) fn gen_id_v1(data: &HomeDataV1) -> String {
-    let mut id = gen_nanoid_v1();
-    
-    while (data.tasks.iter().any(|t| t.identifier == id) ||
-        data.daily_tasks.iter().any(|t| t.identifier == id) ||
-        data.to_not.iter().any(|t| t.identifier == id)) {
-
-        id = gen_nanoid_v1();
-    }
-    
-    id
+pub fn gen_id_v1(data: &HomeDataV1) -> String {
+    gen_nanoid_v1()
 }
 
 pub(crate) fn gen_nanoid_v1() -> String {
