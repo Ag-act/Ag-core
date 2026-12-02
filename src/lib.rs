@@ -4,12 +4,10 @@ pub mod errors;
 
 use std::fs;
 use v1::{HomeDataV1};
-use std::path::PathBuf;
 use universal::{DailyUniversal,TasksUniversal,TimeSinceUniversal};
-use confy::ConfyError;
 use serde::{Deserialize, Serialize};
 use crate::errors::AgError;
-use crate::v1::{gen_id_v1, TasksV1, DailyV1, TimeSinceV1};
+use crate::v1::{TasksV1, DailyV1, TimeSinceV1};
 
 #[derive(Serialize, Deserialize)]
 #[serde(default)]
