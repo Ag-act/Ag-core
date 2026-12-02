@@ -1,4 +1,5 @@
 use std::time::{Duration, SystemTime};
+use crate::v1::gen_id_v1;
 
 #[derive(Clone)]
 pub struct TasksUniversal {
@@ -13,7 +14,7 @@ impl TasksUniversal {
     pub fn new(title: String, description: String, category : bool) -> Self {
         Self{
             title, description,category,
-            identifier : String::new(),
+            identifier : gen_id_v1(),
             children : Vec::new(),
             completed: false,
         }
@@ -89,7 +90,7 @@ impl TimeSinceUniversal {
     pub fn new(title: String, description: String, last_completed : SystemTime) -> Self {
         Self {
             title, description, last_completed,
-            identifier : String::new(),
+            identifier : gen_id_v1(),
         }
     }
     pub fn get_title(&self) -> String {

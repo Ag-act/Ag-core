@@ -34,7 +34,7 @@ pub(crate) struct TasksV1 {
     pub identifier: String,
 }
 
-pub fn gen_id_v1(data: &HomeDataV1) -> String {
+pub fn gen_id_v1() -> String {
     gen_nanoid_v1()
 }
 
